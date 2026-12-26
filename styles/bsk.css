@@ -1,0 +1,745 @@
+/* Баржа Санта-Клаусина: оформление журнала */
+.journal-entry-page.text .journal-page-content blockquote.bsk-readaloud,
+.bsk-readaloud {
+  margin: 0.75em 0;
+  padding: 0.6em 1em;
+  border-left: 4px solid #6b7fb0;
+  border-radius: 0 6px 6px 0;
+  background: rgb(107 127 176 / 12%);
+  font-style: italic;
+}
+.bsk-readaloud p:first-child {
+  margin-top: 0;
+}
+.bsk-readaloud p:last-child {
+  margin-bottom: 0;
+}
+.bsk-note {
+  margin: 0.75em 0;
+  padding: 0.5em 1em;
+  border: 1px solid #b08a4a;
+  border-radius: 6px;
+  background: rgb(176 138 74 / 12%);
+}
+.journal-page-content img[src*="modules/santa-claus-barge-remastered/"] {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Окно загрузки приключения */
+/* Окно установки */
+.bsk-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+.bsk-setup-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 170px;
+  padding: 0.8em 1em;
+  border-radius: 8px;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 -90px 60px -30px rgb(10 18 38 / 90%);
+  color: #f3ecdc;
+}
+.bsk-setup-hero h2 {
+  margin: 0;
+  border: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.9em;
+  color: #f3ecdc;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 70%);
+}
+.bsk-kicker {
+  font-size: 0.75em;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d6c28a;
+}
+.bsk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bsk-chips li {
+  padding: 0.15em 0.7em;
+  border: 1px solid #b08a4a;
+  border-radius: 999px;
+  background: rgb(176 138 74 / 14%);
+  font-size: 0.85em;
+}
+.bsk-blurb {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.02em;
+}
+.bsk-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  padding: 0.5em 0.7em;
+  border: 1px solid rgb(176 138 74 / 50%);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bsk-option input {
+  margin-top: 0.3em;
+}
+.bsk-players {
+  justify-content: space-between;
+  align-items: center;
+}
+.bsk-players input {
+  width: 4em;
+  flex: none;
+  margin-top: 0;
+}
+.bsk-setup:has(input[name="landing"]:not(:checked)) .bsk-players {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.bsk-fine {
+  margin: 0;
+  font-size: 0.82em;
+  opacity: 0.8;
+}
+button.bsk-deploy {
+  display: inline-flex;
+  width: auto;
+  min-height: 32px;
+  margin: 2px 6px 2px 0;
+  padding-inline: 12px;
+}
+
+/* Общие диалоги выбора и подтверждения */
+.bsk-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+.bsk-pick select {
+  width: 100%;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.bsk-pick-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.bsk-pick-dialog p,
+.bsk-pick-dialog li {
+  overflow-wrap: anywhere;
+}
+.bsk-deploy-summary ul,
+.bsk-import-summary ul {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+.bsk-import-summary h3 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 1em;
+  border: 0;
+}
+.bsk-import-table {
+  width: auto;
+  margin: 0.2rem 0;
+  border-collapse: collapse;
+}
+.bsk-import-table th,
+.bsk-import-table td {
+  padding: 0.1rem 0.6rem 0.1rem 0;
+  text-align: left;
+  font-weight: 400;
+}
+.bsk-anim-status {
+  display: block;
+  margin-top: 0.2rem;
+  font-style: normal;
+}
+:is(.bsk-pick-dialog, .bsk-welcome-dialog, .bsk-control-dialog)
+  :is(button, select, input, a):focus-visible,
+button.bsk-deploy:focus-visible {
+  outline: 2px solid #e2b04a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(226 176 74 / 30%);
+}
+
+/* Окно ведущего «Управление приключением» */
+.bsk-control-dialog .window-content {
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+.bsk-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+}
+.bsk-control .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bsk-control h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+  border: 0;
+  font-size: 1em;
+  font-weight: 700;
+}
+.bsk-control h4 {
+  margin: 0 0 0.2rem;
+  border: 0;
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.bsk-control ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bsk-ctl-section {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgb(176 138 74 / 45%);
+  border-radius: 8px;
+}
+.bsk-ctl-status {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 0.7rem;
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: rgb(107 127 176 / 12%);
+}
+.bsk-ctl-status dt {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.bsk-ctl-status dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bsk-ctl-party li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.bsk-ctl-dot {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.bsk-ctl-dot.is-on {
+  background: #4caf6a;
+  border-color: #4caf6a;
+}
+.bsk-ctl-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.45em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.78em;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.bsk-ctl-badge.is-live {
+  color: #c9862b;
+}
+.bsk-ctl-badge.is-alert {
+  color: #d0573c;
+  font-weight: 600;
+}
+.bsk-ctl-warn,
+.bsk-ctl-alert h3 {
+  color: #d0573c;
+}
+.bsk-ctl-alert {
+  border-color: rgb(208 87 60 / 70%);
+  background: rgb(208 87 60 / 8%);
+}
+p.bsk-ctl-alert {
+  margin: 0.4rem 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgb(208 87 60 / 70%);
+  border-radius: 6px;
+}
+.bsk-ctl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.bsk-ctl-fight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.bsk-ctl-fight-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.bsk-ctl-group + .bsk-ctl-group {
+  margin-top: 0.45rem;
+}
+.bsk-ctl-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.3rem;
+}
+.bsk-ctl-actions li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bsk-ctl-why {
+  padding: 0.1rem 0.2rem 0;
+  font-size: 0.78em;
+  line-height: 1.25;
+  opacity: 0.8;
+}
+.bsk-control button.bsk-ctl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0.15rem 0.55rem;
+  line-height: 1.2;
+  text-align: left;
+  white-space: normal;
+  border-left-width: 3px;
+}
+.bsk-control button.bsk-ctl-btn span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bsk-control button.bsk-ctl-btn.is-safe {
+  border-left-color: #6b7fb0;
+}
+.bsk-control button.bsk-ctl-btn.is-live {
+  border-left-color: #c9862b;
+}
+.bsk-control button.bsk-ctl-btn.is-strong {
+  font-weight: 700;
+}
+.bsk-control button.bsk-ctl-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-left-style: dashed;
+}
+.bsk-control button.bsk-ctl-btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+.bsk-control button.bsk-ctl-btn[aria-busy="true"] i::before {
+  content: "\f110";
+}
+.bsk-ctl-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.bsk-ctl-btns button.bsk-ctl-btn {
+  width: auto;
+}
+.bsk-ctl-query input {
+  width: 100%;
+  height: 2rem;
+  font-size: 1em;
+}
+.bsk-ctl-legend {
+  margin: 0.3rem 0 0;
+}
+.bsk-ctl-key {
+  white-space: nowrap;
+  padding-left: 0.3rem;
+  border-left: 3px solid;
+}
+.bsk-ctl-key.is-safe {
+  border-color: #6b7fb0;
+}
+.bsk-ctl-key.is-live {
+  border-color: #c9862b;
+}
+.bsk-ctl-count {
+  margin: 0.3rem 0;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.bsk-ctl-rooms {
+  max-height: min(22rem, 45vh);
+  overflow-y: auto;
+  border-top: 1px solid rgb(176 138 74 / 35%);
+}
+.bsk-ctl-room {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  padding: 0.3rem 0.2rem;
+  border-bottom: 1px solid rgb(176 138 74 / 20%);
+}
+.bsk-ctl-room:hover,
+.bsk-ctl-room:focus-within {
+  background: rgb(176 138 74 / 10%);
+}
+.bsk-ctl-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bsk-ctl-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.bsk-ctl-room .bsk-ctl-btns {
+  justify-content: flex-end;
+}
+.bsk-ctl-pair {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.bsk-ctl-pair.is-live-pair {
+  padding-left: 0.35rem;
+  border-left: 1px solid rgb(176 138 74 / 45%);
+}
+.bsk-ctl-rooms {
+  container-type: inline-size;
+}
+@container (max-width: 34rem) {
+  .bsk-ctl-room {
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+  }
+  .bsk-ctl-room .bsk-ctl-btns {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+.bsk-editor {
+  display: grid;
+  gap: 0.8rem;
+}
+.bsk-editor label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+.bsk-editor input {
+  width: 100%;
+}
+.bsk-editor p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Баржа Санта-Клаусина: стартовая сцена — редактор, подсказка игроку, доступность */
+
+/* Редактор стартовой сцены */
+.bsk-editor.bsk-editor-qol {
+  gap: 0.55rem;
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.bsk-editor-layout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+}
+.bsk-editor-layout label {
+  margin: 0;
+}
+.bsk-editor-layout small {
+  grid-column: 1 / -1;
+  font-size: 0.82em;
+  opacity: 0.8;
+}
+.bsk-stage {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #ab8955;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at bottom, #55351e, #1a100b) center /
+    cover no-repeat;
+  font-family: Georgia, serif;
+}
+.bsk-stage.has-image {
+  background-color: #1a100b;
+  background-position: center;
+  background-size: cover;
+}
+.bsk-stage-line {
+  position: absolute;
+  left: 50%;
+  display: inline-block;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+.bsk-stage-line.is-hidden {
+  padding: 0 0.4em;
+  border: 1px dashed #d6c28a;
+  border-radius: 4px;
+  background: rgb(10 18 38 / 55%);
+  color: #d6c28a !important;
+  font-style: italic;
+  font-size: max(10px, 1.6cqw) !important;
+  letter-spacing: 0 !important;
+  opacity: 0.85;
+}
+.bsk-stage-line.is-squeezed {
+  outline: 1px dotted #e4ca92;
+  outline-offset: 2px;
+}
+.bsk-editor-field label {
+  margin-bottom: 0.15rem;
+}
+.bsk-editor-meta {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8em;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.bsk-editor-meta.is-changed {
+  opacity: 1;
+}
+.bsk-editor-meta.is-warn {
+  opacity: 1;
+  color: #c07a2a;
+  font-weight: 600;
+}
+.bsk-editor-meta.is-warn::before {
+  content: "⚠ ";
+}
+.bsk-editor-qol input[aria-invalid] {
+  border-color: #c07a2a;
+  border-style: dashed;
+}
+.bsk-editor-status {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgb(176 138 74 / 50%);
+  border-radius: 6px;
+  background: rgb(176 138 74 / 10%);
+  font-size: 0.9em;
+}
+.bsk-editor-status.is-dirty {
+  border-style: dashed;
+  border-color: #c07a2a;
+  font-weight: 600;
+}
+.bsk-editor-status.is-dirty::before {
+  content: "● ";
+}
+.bsk-editor-note {
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.bsk-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.bsk-editor-actions button {
+  flex: 1 1 12rem;
+  width: auto;
+  white-space: normal;
+}
+@media (max-height: 820px) {
+  .bsk-stage {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+}
+
+/* Подсказка игроку «Что дальше» */
+.bsk-hint {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 2rem));
+  margin: 0.5rem auto 0;
+  padding: 0.5rem 0.75rem 0.6rem;
+  border: 1px solid #b08a4a;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgb(26 16 11 / 94%), rgb(10 18 38 / 94%));
+  box-shadow: 0 4px 14px rgb(0 0 0 / 55%);
+  color: #f3ecdc;
+  font-family: var(--font-serif, Georgia, serif);
+}
+.bsk-hint--floating {
+  position: fixed;
+  top: 5.5rem;
+  left: 50%;
+  z-index: 60;
+  margin: 0;
+  transform: translateX(-50%);
+  /* при 6 героях или масштабе 125% подсказка не должна уходить за нижний край окна */
+  max-height: calc(100vh - 6.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bsk-hint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.bsk-hint-head h2 {
+  margin: 0;
+  border: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d6c28a;
+}
+.bsk-hint-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bsk-hint-row {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid #b08a4a;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.bsk-hint-row[data-state="roll"] {
+  border-left-style: double;
+  border-left-width: 4px;
+}
+.bsk-hint-row[data-state="done"] {
+  border-left-color: #6b7fb0;
+}
+.bsk-hint-row p {
+  margin: 0;
+}
+.bsk-hint-step {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d6c28a;
+}
+.bsk-hint-name {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+.bsk-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  justify-self: start;
+  width: auto;
+  min-height: 28px;
+  margin-top: 0.2rem;
+  padding: 0.15rem 0.75rem;
+  border: 2px solid #6b1f19;
+  border-radius: 6px;
+  background: #f3ecdc;
+  color: #6b1f19;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  cursor: pointer;
+}
+.bsk-hint-btn:hover:not(:disabled) {
+  background: #fff8e8;
+}
+.bsk-hint-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.bsk-hint-btn.bsk-hint-close {
+  margin: 0;
+  min-height: 24px;
+  padding: 0 0.5rem;
+  border-width: 1px;
+  border-color: #b08a4a;
+  background: transparent;
+  color: #f3ecdc;
+  font-weight: normal;
+}
+
+/* Окна стартовой сцены: длинные имена, списки, видимый фокус */
+.bsk-qol-picklist {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgb(176 138 74 / 50%);
+  border-radius: 6px;
+}
+.bsk-qol-picklist legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+.bsk-qol-scroll {
+  display: grid;
+  gap: 0.2rem;
+  max-height: min(40vh, 18rem);
+  overflow-y: auto;
+}
+.bsk-qol-picklist label.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.bsk-qol-all {
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgb(176 138 74 / 40%);
+  font-weight: 600;
+}
+.bsk-qol-form .bsk-fine {
+  margin-top: 0.4rem;
+}
+.bsk-editor-qol :is(input, select, button):focus-visible,
+.bsk-qol-picklist input:focus-visible,
+.bsk-qol-form input:focus-visible,
+.bsk-hint-btn:focus-visible {
+  outline: 2px solid #d6c28a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(107 31 25 / 55%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bsk-hint,
+  .bsk-hint-btn {
+    transition: none;
+  }
+}

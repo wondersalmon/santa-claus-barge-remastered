@@ -1,0 +1,38 @@
+name: Инструментарий релизов
+description: Загружает приватный foundry-release-tools на ревизии из release/config.json
+
+inputs:
+  ssh-key:
+    description: Ключ развёртывания с правом чтения
+    required: true
+  dependencies:
+    description: Установить зависимости (нужны для упаковки и публикации)
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Прочитать закреплённую ревизию
+      id: pin
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        [ -n "$SSH_KEY" ] || { echo "::error::Не задан секрет RELEASE_TOOLS_SSH_KEY"; exit 1; }
+        revision="$(jq -r .toolkitRevision release/config.json | tr -d '\r')"
+        [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Неверная toolkitRevision в release/config.json"; exit 1; }
+        echo "revision=$revision" >> "$GITHUB_OUTPUT"
+
+    - name: Загрузить foundry-release-tools
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: wondersalmon/foundry-release-tools
+        ref: ${{ steps.pin.outputs.revision }}
+        path: work/release/tools
+        ssh-key: ${{ inputs.ssh-key }}
+        persist-credentials: false
+
+    - name: Установить зависимости инструментария
+      if: inputs.dependencies == 'true'
+      shell: bash
+      run: npm ci --prefix work/release/tools --omit=dev --ignore-scripts --no-audit --no-fund

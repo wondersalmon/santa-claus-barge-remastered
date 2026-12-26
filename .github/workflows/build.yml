@@ -1,0 +1,82 @@
+name: Сборка
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Версия релиза. Пусто — только проверка без упаковки
+        type: string
+        default: ""
+    secrets:
+      RELEASE_TOOLS_SSH_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Windows: в картинки стартовой сцены впечатан текст шрифтами Georgia и Courier New, на Linux их нет
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Загрузить репозиторий
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Проверить шрифты для картинок
+        run: ls /c/Windows/Fonts/georgia.ttf /c/Windows/Fonts/georgiab.ttf /c/Windows/Fonts/cour.ttf /c/Windows/Fonts/courbd.ttf
+
+      - name: Установить Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Установить зависимости
+        run: npm ci --no-audit --no-fund
+
+      - name: Проверить оформление и линтер
+        run: |
+          npm run format:check
+          npm run lint
+
+      - name: Проверить релизные скрипты
+        run: node --test release/release.test.mjs
+
+      - name: Собрать и проверить
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          # build/target.mjs принимает только 1.2.3, суффикс -beta.N добавляет release/stage.mjs
+          export BARGE_VERSION="${VERSION%%-*}"
+          npm run build
+          npm test
+
+      - name: Проверить состав модуля
+        if: inputs.version == ''
+        run: node release/stage.mjs
+
+      - name: Загрузить инструментарий релизов
+        if: inputs.version != ''
+        uses: ./.github/actions/release-tools
+        with:
+          ssh-key: ${{ secrets.RELEASE_TOOLS_SSH_KEY }}
+
+      - name: Упаковать релиз
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node release/package.mjs "$VERSION"
+
+      - name: Сохранить файлы релиза
+        if: inputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: work/release/stage/dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3

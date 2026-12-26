@@ -1,0 +1,15 @@
+node_modules/
+dist/
+work/
+package-lock.json
+# исходные данные и тексты приключения
+src/
+files/
+/landing/
+*.md
+# команды макросов попадают в приключение дословно
+macros/
+# локальные файлы, которых нет в Git
+tools/
+backups/
+.claude/

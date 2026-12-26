@@ -1,0 +1,2 @@
+Marck Script (c) 2011 Denis Masharov, SIL Open Font License 1.1: https://openfontlicense.org
+Источник: https://github.com/google/fonts/tree/main/ofl/marckscript
