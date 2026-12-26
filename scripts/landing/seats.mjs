@@ -131,7 +131,7 @@ async function placeHeroesOnce() {
     const slot = free.shift();
     if (!slot) {
       ui.notifications.warn(
-        `Свободных досье больше нет: на сцене мест ${slots.length}. Измените число мест макросом «Изменить число мест».`
+        `Свободных досье больше нет: на сцене мест ${slots.length}. Выберите «Число мест» в панели «Управление приключением».`
       );
       break;
     }
@@ -153,7 +153,7 @@ async function placeHeroesOnce() {
   ui.notifications.info(`Стартовая сцена: расставлено героев ${data.length}.`);
 }
 
-// Диалог макроса «Изменить число мест» (ведущий).
+// Диалог «Число мест» (ведущий).
 export async function setPlayersDialog() {
   if (!isActiveGM("Изменить число мест может только ведущий.")) return;
   return onlyOnce("players", async () => {

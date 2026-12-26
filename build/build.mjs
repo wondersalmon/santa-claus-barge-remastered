@@ -2,7 +2,6 @@
 import { existsSync } from "node:fs";
 import {
   mkdir,
-  readFile,
   readdir,
   rename,
   rm,
@@ -319,7 +318,7 @@ const BLURB = [
 ];
 const FACTS = ["4 героя 7 уровня", "4–6 часов игры", "D&D 5e"];
 const RECOMMEND =
-  "Для смены формы выделите Санту и запустите «Следующая фаза Санты». Для Распределителя используйте действия листа или макрос управления. Анимации необязательны.";
+  "Для смены формы выделите Санту и выберите «Фаза Санты» в панели «Управление приключением». Для Распределителя используйте действия листа или кнопку «Распределитель» в панели. Анимации необязательны.";
 const CREDITS =
   "Автор приключения: Павлов Фёдор. Вёрстка оригинального документа: Eliza Moore. Сборка для Foundry VTT: wondersalmon.";
 const DESCRIPTION_HTML = `${BLURB.map(t => `<p>${t}</p>`).join("")}<p><strong>${FACTS.join(" · ")}</strong></p><p>${RECOMMEND}</p><p><em>${CREDITS}</em></p>`;
@@ -361,10 +360,6 @@ const makeFolderIds = () => ({
   Actor: mkId("folder:actor"),
   RollTable: mkId("folder:table"),
   Battle: mkId("folder:battle"),
-  Macro: mkId("folder:macro"),
-  MacroBattle: mkId("folder:macro:battle"),
-  MacroTools: mkId("folder:macro:tools"),
-  MacroLight: mkId("folder:macro:light"),
   ActorNamed: mkId("folder:actor:named"),
   ActorMonsters: mkId("folder:actor:monsters"),
   ActorSanta: mkId("folder:actor:santa")
@@ -439,21 +434,6 @@ function buildFolders(folderIds) {
   sub("ActorNamed", "Именные NPC", "Actor", folderIds.Actor, 200000);
   sub("ActorSanta", "Санта Клаус (фазы)", "Actor", folderIds.Actor, 300000);
   folders.push({
-    _id: folderIds.Macro,
-    name: TITLE,
-    type: "Macro",
-    color: "#6b7fb0",
-    sorting: "a",
-    sort: 500000,
-    folder: null,
-    description: "",
-    flags: {},
-    _stats: stats()
-  });
-  sub("MacroBattle", "Бой", "Macro", folderIds.Macro, 100000);
-  sub("MacroTools", "Инструменты", "Macro", folderIds.Macro, 200000);
-  sub("MacroLight", "Свет", "Macro", folderIds.Macro, 150000);
-  folders.push({
     _id: folderIds.Battle,
     name: "Боевые карты комнат",
     type: "Scene",
@@ -466,106 +446,6 @@ function buildFolders(folderIds) {
     _stats: stats()
   });
   return folders;
-}
-
-async function buildMacros(folderIds) {
-  const macro = (key, name, img, command, folder, sort, level = 0) => ({
-    _id: mkId(`macro:${key}`),
-    name,
-    type: "script",
-    author: null,
-    img,
-    scope: "global",
-    command,
-    folder,
-    sort,
-    ownership: { default: level },
-    flags: { [MODULE_ID]: { key } },
-    _stats: stats()
-  });
-  const call = fn => `game.modules.get("${MODULE_ID}")?.api?.${fn}?.();`;
-  return [
-    macro(
-      "deploy",
-      "Быстрая расстановка",
-      "icons/svg/book.svg",
-      call("deploy"),
-      folderIds.MacroBattle,
-      50000
-    ),
-    macro(
-      "distributor",
-      "Распределитель • управление",
-      "icons/svg/target.svg",
-      await readFile(path.join(ROOT, "macros", "telegraph-line.js"), "utf8"),
-      folderIds.MacroBattle,
-      300000
-    ),
-    macro(
-      "clear",
-      "Снять зоны Распределителя",
-      "icons/svg/cancel.svg",
-      await readFile(path.join(ROOT, "macros", "clear-templates.js"), "utf8"),
-      folderIds.MacroBattle,
-      400000
-    ),
-    macro(
-      "encounter",
-      "Создать столкновение",
-      "icons/svg/sword.svg",
-      call("encounter"),
-      folderIds.MacroBattle,
-      500000
-    ),
-    macro(
-      "phase",
-      "Следующая фаза Санты",
-      "icons/svg/mystery-man.svg",
-      call("nextPhase"),
-      folderIds.MacroBattle,
-      600000
-    ),
-    macro(
-      "battle-start",
-      "Бой в комнате",
-      "icons/svg/sword.svg",
-      call("startBattle"),
-      folderIds.MacroBattle,
-      100000
-    ),
-    macro(
-      "battle-end",
-      "Вернуться на палубу",
-      "icons/svg/door-exit.svg",
-      call("endBattle"),
-      folderIds.MacroBattle,
-      200000
-    ),
-    macro(
-      "lighting-set",
-      "Свет и зрение",
-      "icons/svg/light.svg",
-      call("setLighting"),
-      folderIds.MacroLight,
-      100000
-    ),
-    macro(
-      "lighting-reset",
-      "Сбросить свет",
-      "icons/svg/light-off.svg",
-      call("resetLighting"),
-      folderIds.MacroLight,
-      200000
-    ),
-    macro(
-      "assign-npc-art",
-      "Назначить арты НПС",
-      "icons/svg/mystery-man.svg",
-      await readFile(path.join(ROOT, "macros", "assign-npc-art.js"), "utf8"),
-      folderIds.MacroTools,
-      100000
-    )
-  ];
 }
 
 async function writeAdventurePack(adventure) {
@@ -704,7 +584,6 @@ async function main() {
   });
   entries.push(deployment.journal);
   const folders = buildFolders(folderIds);
-  const macros = await buildMacros(folderIds);
 
   const advId = mkId("adventure");
   const adventure = {
@@ -719,7 +598,7 @@ async function main() {
     journal: entries,
     scenes,
     tables,
-    macros,
+    macros: [],
     cards: [],
     playlists: buildPlaylists(),
     folders,

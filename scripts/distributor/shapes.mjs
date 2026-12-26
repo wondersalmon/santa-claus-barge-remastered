@@ -13,6 +13,22 @@ export function activeCircles(scene) {
   return result;
 }
 export const forgetCircles = scene => circles.delete(scene);
+export function nearestTokenEdge(t, p) {
+  const { x: left, y: top } = t;
+  const size = t.parent.grid.size;
+  const right = left + t.width * size;
+  const bottom = top + t.height * size;
+  const x = Math.min(right, Math.max(left, p.x));
+  const y = Math.min(bottom, Math.max(top, p.y));
+  if (x !== p.x || y !== p.y) return { x, y };
+
+  // Внутри токена проекция на прямоугольник остаётся внутри. Выбираем ближайшую сторону.
+  const horizontal = x - left <= right - x ? left : right;
+  const vertical = y - top <= bottom - y ? top : bottom;
+  return Math.abs(x - horizontal) <= Math.abs(y - vertical)
+    ? { x: horizontal, y }
+    : { x, y: vertical };
+}
 export const distance = (t, p) => {
   const c = center(t),
     g = t.parent.grid;

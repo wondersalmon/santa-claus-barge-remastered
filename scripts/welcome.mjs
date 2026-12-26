@@ -45,7 +45,7 @@ export async function openWelcome() {
 			</label>
 			<label class="bsk-option bsk-players">
 				<span><strong><i class="fa-solid fa-users"></i> Сколько игроков</strong>
-				<small>От 1 до 6: столько досье будет на столе. Позже число меняется макросом «Изменить число мест».</small></span>
+				<small>От 1 до 6: столько досье будет на столе. Позже число можно изменить в панели «Управление приключением».</small></span>
 				<input type="number" name="players" min="1" max="6" step="1" value="${defaultPlayers()}">
 			</label>
 			<label class="bsk-option">
@@ -53,7 +53,7 @@ export async function openWelcome() {
 				<span><strong>${animationLabel}</strong>
 				<small>${animationHint} <span class="bsk-anim-status" role="status">Сейчас: ${esc(animationText())}</span></small></span>
 			</label>
-			<p class="bsk-fine">Будут созданы журнал, две палубы с заметками, 54 боевые карты комнат без токенов, макросы «Бой в комнате» и «Вернуться на палубу», актёры и именные персонажи, таблица подарков и плейлист. Откройте журнал «План расстановки · для ведущего» или макрос «Быстрая расстановка». Для боя используйте макрос перехода. Если приключение уже загружено, Foundry спросит подтверждение перед перезаписью.</p>
+			<p class="bsk-fine">Будут созданы журнал, две палубы с заметками, 54 боевые карты комнат без токенов, актёры и именные персонажи, таблица подарков и плейлист. Откройте журнал «План расстановки · для ведущего» или панель «Управление приключением» для расстановки. Для перехода на боевую карту выберите «Бой в комнате» в панели. Если приключение уже загружено, Foundry спросит подтверждение перед перезаписью.</p>
 			<p class="bsk-fine">${esc(ids.recommend)}</p>
 			<p class="bsk-fine"><em>${esc(ids.credits)}</em></p>
 		</div>`;

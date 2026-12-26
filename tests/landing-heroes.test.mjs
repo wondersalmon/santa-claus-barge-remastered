@@ -266,11 +266,9 @@ test("GM macros are created once, duplicates outside folders are removed", async
   await Promise.all([ensureMacros(), ensureMacros()]);
   const keys = game.macros.map(m => m.getFlag(ID, "key")).filter(Boolean);
   assert.deepEqual(keys.toSorted(), [
-    "edit-landing",
     "place-heroes",
     "reset-rolls",
-    "roll-stats",
-    "set-players"
+    "roll-stats"
   ]);
   assert(game.macros.has("filed"));
   assert(!game.macros.has("loose"));
@@ -374,11 +372,11 @@ test("macros come back after deletion and after a manual import", async ctx => {
       await new Promise(resolve => setImmediate(resolve));
   };
   await flush();
-  assert.equal(game.macros.length, 5);
+  assert.equal(game.macros.length, 3);
   macroWorld([]);
   callbacks.createMacro();
   await flush();
-  assert.equal(game.macros.length, 5);
+  assert.equal(game.macros.length, 3);
 
   macroWorld([]);
   ctx.mock.timers.enable({ apis: ["setTimeout"] });
@@ -389,5 +387,5 @@ test("macros come back after deletion and after a manual import", async ctx => {
   await callbacks.createScene({ id: ids.sceneLanding });
   ctx.mock.timers.tick(6000);
   await flush();
-  assert.equal(game.macros.length, 5);
+  assert.equal(game.macros.length, 3);
 });

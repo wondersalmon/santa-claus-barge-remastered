@@ -164,23 +164,59 @@ async function turn(round, index) {
   await callbacks.combatTurnChange(c, prev, state(round, index));
 }
 
-// Начало линии на 3 px за краем токена (прилипание к сетке) переносится на границу, на 60 px — отклоняется.
-test("line start snaps to the token edge", async () => {
-  const before = sc.regions.length;
-  for (const [x, ok] of [
-    [403, true],
-    [460, false]
-  ]) {
-    canvas.regions.placeRegion = async d => ({
-      toObject: () => ({ ...d, shapes: [{ ...d.shapes[0], x, y: 200 }] })
+for (const type of ["line", "cone"]) {
+  test(`${type} preview and confirmed origin stay on the token edge`, async () => {
+    Object.assign(t, { x: 37, y: 61 });
+    canvas.regions.placeRegion = async (data, { onMove }) => {
+      const model = { ...data.shapes[0], rotation: 45 };
+      const shape = {
+        move(point, options) {
+          assert.equal(options?.snap ?? false, false);
+          Object.assign(model, point);
+        }
+      };
+      for (const [position, edge] of [
+        [
+          { x: 500, y: 520 },
+          { x: 437, y: 461 }
+        ],
+        [
+          { x: 420, y: 300 },
+          { x: 437, y: 300 }
+        ],
+        [
+          { x: 20, y: 123 },
+          { x: 37, y: 123 }
+        ],
+        [
+          { x: 200, y: 0 },
+          { x: 200, y: 61 }
+        ]
+      ]) {
+        assert.equal(onMove({ shape, position, snap: true }), false);
+        assert.deepEqual({ x: model.x, y: model.y }, edge);
+      }
+      return { toObject: () => ({ shapes: [model] }) };
+    };
+    await distributor("charge", null, type);
+    assert.deepEqual(sc.regions[1].shapes[0], {
+      ...shapeData(type, type === "line" ? 30 : 40, 20),
+      x: 200,
+      y: 61,
+      rotation: 45
     });
-    await distributor("charge", null, "line");
-    assert.equal(sc.regions.length, before + (ok ? 1 : 0));
-    if (ok) {
-      assert.equal(sc.regions.at(-1).shapes[0].x, 400);
-      await sc.deleteEmbeddedDocuments("Region", [sc.regions.at(-1).id]);
-    }
-  }
+    assert.deepEqual(warnings, []);
+  });
+}
+
+test("ranged zones still use normal placement and enforce 60 feet", async () => {
+  canvas.regions.placeRegion = async (data, options) => {
+    assert.deepEqual(options, { create: false });
+    return { toObject: () => ({ shapes: [{ ...data.shapes[0], x: 1602 }] }) };
+  };
+  await distributor("charge", null, "circle");
+  assert.equal(sc.regions.length, 1);
+  assert.match(warnings.at(-1), /60 футов/);
 });
 
 test("charges, one roll for all lines, hidden target, temporary HP and private report", async () => {

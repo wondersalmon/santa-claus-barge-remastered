@@ -56,8 +56,7 @@ test("54 room searches", () => {
   assert.equal(matchRooms(roomsForTest, "несуществующая комната").length, 0);
 });
 
-test("scripts, build files and macros have valid syntax", () => {
-  const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+test("scripts and build files have valid syntax", () => {
   for (const dir of ["scripts", "build", root + "/scripts"])
     for (const file of fs
       .readdirSync(dir, { recursive: true })
@@ -65,7 +64,6 @@ test("scripts, build files and macros have valid syntax", () => {
       const r = spawnSync(process.execPath, ["--check", dir + "/" + file]);
       assert.equal(r.status, 0, String(r.stderr));
     }
-  for (const m of adv.macros) new AsyncFunction(m.command);
 });
 
 test("adventure contents, upper deck light", () => {
@@ -78,7 +76,7 @@ test("adventure contents, upper deck light", () => {
   );
   assert.equal(upperDeck.environment.darknessLevel, 0);
   assert.equal(adv.actors.length, 32);
-  assert.equal(adv.macros.length, 10);
+  assert.equal(adv.macros.length, 0);
   assert(adv.scenes.every(s => s.tokens.length === 0));
   assert.equal(adv.playlists[0].sounds.length, 10);
 });

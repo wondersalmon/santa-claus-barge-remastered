@@ -6,8 +6,7 @@ import {
   startBattle,
   endBattle,
   returnFromBattle,
-  unfinishedBattles,
-  ensureBattleMacros
+  unfinishedBattles
 } from "./battle.mjs";
 import { openControl } from "./control.mjs";
 import { setLighting, resetLighting } from "./lighting.mjs";
@@ -132,22 +131,7 @@ Hooks.once("ready", () => {
     const ids = await loadIds();
     if (game.users.activeGM?.isSelf && adventure.id === ids.adventureId) {
       await game.settings.set(MODULE_ID, "showWelcome", false);
-      setTimeout(
-        () => ensureBattleMacros().catch(e => console.error(MODULE_ID, e)),
-        1000
-      );
     }
-  });
-  ensureBattleMacros().catch(e => console.error(MODULE_ID, e));
-  // после импорта приключения макросы нужны, когда появилась сцена нижней палубы (остальные сцены игнорируем)
-  Hooks.on("createScene", async scene => {
-    if (!game.users.activeGM?.isSelf) return;
-    const ids = await loadIds();
-    if (scene.id === ids.sceneLower)
-      setTimeout(
-        () => ensureBattleMacros().catch(e => console.error(MODULE_ID, e)),
-        6000
-      );
   });
   if (!game.users.activeGM?.isSelf) return;
   if (game.system.id !== "dnd5e") {

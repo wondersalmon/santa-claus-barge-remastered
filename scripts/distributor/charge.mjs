@@ -12,7 +12,7 @@ import {
   warn,
   zone
 } from "./common.mjs";
-import { cost, distance, shapeData } from "./shapes.mjs";
+import { cost, distance, nearestTokenEdge, shapeData } from "./shapes.mjs";
 
 const sizes = { line: 30, cone: 40, circle: 20, square: 15 };
 const colors = {
@@ -64,7 +64,15 @@ export async function charge(t, shape, extra = false) {
       }
     }
   };
-  const preview = await canvas.regions.placeRegion(data, { create: false });
+  const ranged = shape === "circle" || shape === "square";
+  const placement = { create: false };
+  if (!ranged) {
+    placement.onMove = ({ shape, position }) => {
+      shape.move(nearestTokenEdge(t, position));
+      return false;
+    };
+  }
+  const preview = await canvas.regions.placeRegion(data, placement);
   if (!preview || canvas.scene?.id !== t.parent.id || !isBattleGM()) return;
   // Пока ведущий выбирал место, ход или зоны могли измениться.
   if (!alive(t))
@@ -79,28 +87,14 @@ export async function charge(t, shape, extra = false) {
   });
   const shapes = preview.toObject().shapes;
   const point = shapes[0];
-  const ranged = shape === "circle" || shape === "square";
-  // Foundry прилипает к точкам через полклетки, а токен может стоять со сдвигом от сетки:
-  // начало линии или конуса в пределах полклетки от токена переносится на его границу.
-  if (!ranged) {
-    const c = center(t),
-      hw = (t.width * t.parent.grid.size) / 2,
-      hh = (t.height * t.parent.grid.size) / 2;
-    const x = Math.min(c.x + hw, Math.max(c.x - hw, point.x)),
-      y = Math.min(c.y + hh, Math.max(c.y - hh, point.y));
-    if (Math.hypot(point.x - x, point.y - y) <= t.parent.grid.size / 2 + 0.5)
-      Object.assign(point, { x, y });
-  }
+  // Токен мог сдвинуться, пока ведущий держал предпросмотр открытым.
+  if (!ranged) Object.assign(point, nearestTokenEdge(t, point));
   const origin =
     shape === "square"
       ? { x: point.x + point.width / 2, y: point.y + point.height / 2 }
       : point;
-  if (distance(t, origin) > (ranged ? 60 : 0) + 0.05)
-    return warn(
-      ranged
-        ? "Центр должен быть в пределах 60 футов."
-        : "Начало шаблона должно быть на токене или его границе."
-    );
+  if (ranged && distance(t, origin) > 60.05)
+    return warn("Центр должен быть в пределах 60 футов.");
   const [r] = await t.parent.createEmbeddedDocuments("Region", [
     { ...data, shapes }
   ]);

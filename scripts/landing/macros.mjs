@@ -3,13 +3,6 @@ import { MODULE_ID, loadIds } from "../shared.mjs";
 
 const MACROS = [
   {
-    key: "edit-landing",
-    name: "Оформить стартовую сцену",
-    img: "icons/svg/book.svg",
-    cmd: "editLanding",
-    level: 0
-  },
-  {
     key: "place-heroes",
     name: "Расставить героев по досье",
     img: "icons/svg/book.svg",
@@ -22,13 +15,6 @@ const MACROS = [
     img: "icons/svg/d20-grey.svg",
     cmd: "rollStats",
     level: 2
-  },
-  {
-    key: "set-players",
-    name: "Изменить число мест",
-    img: "icons/svg/hanging-sign.svg",
-    cmd: "setPlayersDialog",
-    level: 0
   },
   {
     key: "reset-rolls",
